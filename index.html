@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小托福背单词 - Vocabulary Master</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边导航栏 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Vocab Master</span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-page="study">
+                    <i class="fas fa-book-open"></i>
+                    <span>学习模式</span>
+                </button>
+                <button class="nav-item" data-page="review">
+                    <i class="fas fa-clock"></i>
+                    <span>复习计划</span>
+                </button>
+                <button class="nav-item" data-page="wrong-words">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>错词本</span>
+                    <span class="badge" id="wrong-count">0</span>
+                </button>
+                <button class="nav-item" data-page="stats">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>学习统计</span>
+                </button>
+                <button class="nav-item" data-page="word-book">
+                    <i class="fas fa-book"></i>
+                    <span>词库管理</span>
+                </button>
+                <button class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>设置</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 学习页面 -->
+            <section class="page active" id="study-page">
+                <div class="page-header">
+                    <div class="player-card">
+                        <div class="player-avatar">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="player-info">
+                            <div class="player-name">学习者</div>
+                            <div class="player-level">
+                                <i class="fas fa-star"></i> Lv.<span id="player-level">1</span><span id="level-title"></span>
+                            </div>
+                        </div>
+                        <div class="player-stats">
+                            <div class="player-stat">
+                                <i class="fas fa-coins" style="color:#ffd700;"></i>
+                                <span id="player-gold">0</span>
+                            </div>
+                            <div class="player-stat">
+                                <i class="fas fa-calendar-check" style="color:#4caf50;"></i>
+                                <span id="player-today-gold">0</span>
+                            </div>
+                            <div class="player-stat">
+                                <i class="fas fa-fire" style="color:#ff7043;"></i>
+                                <span id="player-streak">0</span>天
+                            </div>
+                            <div class="player-stat">
+                                <i class="fas fa-book" style="color:#5c6bc0;"></i>
+                                <span id="today-learned">0</span>/<span id="daily-goal-display">20</span>词
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="study-options">
+                    <div class="option-card" onclick="startLearning('new')">
+                        <div class="option-icon new-words">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <h3>学习新单词</h3>
+                        <p>从词库中选择未学习的单词进行学习</p>
+                        <span class="word-count" id="new-words-count">0 个新词</span>
+                    </div>
+                    <div class="option-card" onclick="startLearning('review')">
+                        <div class="option-icon review">
+                            <i class="fas fa-redo"></i>
+                        </div>
+                        <h3>复习旧单词</h3>
+                        <p>根据记忆曲线复习已学过的单词</p>
+                        <span class="word-count" id="review-words-count">0 个待复习</span>
+                    </div>
+                    <div class="option-card" onclick="startLearning('mixed')">
+                        <div class="option-icon mixed">
+                            <i class="fas fa-random"></i>
+                        </div>
+                        <h3>混合模式</h3>
+                        <p>新词与复习交替进行</p>
+                        <span class="word-count" id="mixed-count">0 组</span>
+                    </div>
+                </div>
+
+                <div class="quick-settings">
+                    <h3><i class="fas fa-sliders-h"></i> 快速设置</h3>
+                    <div class="setting-row">
+                        <label>每日学习目标</label>
+                        <select id="daily-goal">
+                            <option value="10">10 个单词</option>
+                            <option value="20" selected>20 个单词</option>
+                            <option value="30">30 个单词</option>
+                            <option value="50">50 个单词</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>发音设置</label>
+                        <label class="switch">
+                            <input type="checkbox" id="auto-pronounce" checked>
+                            <span class="slider"></span>
+                        </label>
+                        <span>自动发音</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 复习计划页面 -->
+            <section class="page" id="review-page">
+                <div class="page-header">
+                    <h1><i class="fas fa-calendar-alt"></i> 复习计划</h1>
+                </div>
+                <div class="review-schedule">
+                    <div class="schedule-day" id="today-review">
+                        <div class="day-header">
+                            <span class="day-name">今天</span>
+                            <span class="review-count">0 个单词</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" id="today-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="schedule-day" id="tomorrow-review">
+                        <div class="day-header">
+                            <span class="day-name">明天</span>
+                            <span class="review-count">0 个单词</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" id="tomorrow-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="schedule-day" id="week-review">
+                        <div class="day-header">
+                            <span class="day-name">本周</span>
+                            <span class="review-count">0 个单词</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress" id="week-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-primary btn-large" onclick="startReview()">
+                    <i class="fas fa-play"></i> 开始今日复习
+                </button>
+            </section>
+
+            <!-- 错词本页面 -->
+            <section class="page" id="wrong-words-page">
+                <div class="page-header">
+                    <h1><i class="fas fa-exclamation-triangle"></i> 错词本</h1>
+                    <span class="total-count">共 <span id="wrong-total">0</span> 个错词</span>
+                </div>
+                <div class="wrong-words-filter">
+                    <button class="filter-btn active" data-filter="all">全部</button>
+                    <button class="filter-btn" data-filter="today">今天</button>
+                    <button class="filter-btn" data-filter="week">本周</button>
+                    <button class="filter-btn" data-filter="month">本月</button>
+                </div>
+                <div class="wrong-words-list" id="wrong-words-list">
+                    <!-- 动态生成 -->
+                </div>
+                <div class="wrong-actions">
+                    <button class="btn-secondary" onclick="exportWrongWords()">
+                        <i class="fas fa-download"></i> 导出错词
+                    </button>
+                    <button class="btn-warning" onclick="clearAllWrongWords()">
+                        <i class="fas fa-trash"></i> 清空错词本
+                    </button>
+                </div>
+            </section>
+
+            <!-- 学习统计页面 -->
+            <section class="page" id="stats-page">
+                <div class="page-header">
+                    <h1><i class="fas fa-chart-pie"></i> 学习统计</h1>
+                </div>
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <div class="stat-icon total">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-learned">0</span>
+                            <span class="stat-label">总学习单词</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon mastered">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-mastered">0</span>
+                            <span class="stat-label">已掌握单词</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon time">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-time">0h</span>
+                            <span class="stat-label">总学习时间</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon accuracy">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="accuracy-rate">0%</span>
+                            <span class="stat-label">正确率</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stats-chart">
+                    <h3><i class="fas fa-chart-line"></i> 学习进度</h3>
+                    <canvas id="learning-chart"></canvas>
+                </div>
+                <div class="stats-heatmap">
+                    <h3><i class="fas fa-th"></i> 学习热力图</h3>
+                    <div class="heatmap-grid" id="heatmap"></div>
+                </div>
+            </section>
+
+            <!-- 词库管理页面 -->
+            <section class="page" id="word-book-page">
+                <div class="page-header">
+                    <h1><i class="fas fa-book"></i> 词库管理</h1>
+                </div>
+                
+                <!-- 总词汇统计 -->
+                <div class="vocab-overview">
+                    <div class="vocab-stat-card">
+                        <div class="vocab-stat-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="vocab-stat-info">
+                            <div class="vocab-stat-value" id="total-vocab-count">0</div>
+                            <div class="vocab-stat-label">总词汇量</div>
+                        </div>
+                    </div>
+                    <div class="vocab-stat-card">
+                        <div class="vocab-stat-icon learned">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="vocab-stat-info">
+                            <div class="vocab-stat-value" id="learned-vocab-count">0</div>
+                            <div class="vocab-stat-label">已学词汇</div>
+                        </div>
+                    </div>
+                    <div class="vocab-stat-card">
+                        <div class="vocab-stat-icon remaining">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div class="vocab-stat-info">
+                            <div class="vocab-stat-value" id="remaining-vocab-count">0</div>
+                            <div class="vocab-stat-label">待学习</div>
+                        </div>
+                    </div>
+                    <div class="vocab-stat-card">
+                        <div class="vocab-stat-icon progress">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="vocab-stat-info">
+                            <div class="vocab-stat-value" id="vocab-progress-percent">0%</div>
+                            <div class="vocab-stat-label">学习进度</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 进度条 -->
+                <div class="vocab-progress-container">
+                    <div class="progress-track">
+                        <div class="progress-fill" id="vocab-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <!-- 快速开始 -->
+                <div class="vocab-actions">
+                    <button class="btn-primary btn-large" onclick="startLearning('new')">
+                        <i class="fas fa-play"></i> 开始学习新词
+                    </button>
+                    <button class="btn-secondary btn-large" onclick="startLearning('review')">
+                        <i class="fas fa-redo"></i> 复习已学词汇
+                    </button>
+                </div>
+                
+                <!-- 导入自定义词库 -->
+                <div class="import-section">
+                    <h3><i class="fas fa-file-import"></i> 导入自定义词库</h3>
+                    <div class="import-area" id="import-area">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>拖拽文件到此处或点击上传</p>
+                        <p class="hint">支持 JSON 格式</p>
+                    </div>
+                    <input type="file" id="import-file" accept=".json" style="display: none;">
+                </div>
+            </section>
+
+<!-- 个人主页 -->
+<section class="page" id="profile-page">
+    <div class="page-header">
+        <h1><i class="fas fa-user"></i> 我的资料</h1>
+    </div>
+    
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="profile-info">
+                <h2 id="profile-username">用户昵称</h2>
+                <div class="profile-level">
+                    <span id="profile-level-icon"></span>
+                    <span id="profile-level-name"></span>
+                </div>
+                <div class="profile-xp">
+                    <span id="profile-current-xp">0</span> / <span id="profile-next-xp">0</span> XP
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="profile-xp-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="profile-total-learned">0</div>
+                    <div class="stat-label">学习单词</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="profile-total-mastered">0</div>
+                    <div class="stat-label">掌握单词</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-value" id="profile-streak-days">0</div>
+                    <div class="stat-label">连续学习</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="profile-section">
+        <h3><i class="fas fa-trophy"></i> 我的成就</h3>
+        <div class="achievements-grid" id="profile-achievements">
+            <!-- 成就将在这里动态生成 -->
+            <div class="achievement-placeholder">暂无成就</div>
+        </div>
+    </div>
+    
+    <div class="profile-section">
+        <h3><i class="fas fa-medal"></i> 我的等级</h3>
+        <div class="level-progress">
+            <div class="level-card" id="current-level-card">
+                <div class="level-icon" id="current-level-icon"></div>
+                <div class="level-info">
+                    <div class="level-name" id="current-level-name"></div>
+                    <div class="level-description" id="current-level-desc"></div>
+                </div>
+            </div>
+            <div class="level-progress-info">
+                <div class="level-progress-text">
+                    <span id="progress-text">距离下一等级还需 0 XP</span>
+                </div>
+                <div class="level-progress-bar">
+                    <div class="level-progress-fill" id="level-progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+        </main>
+    </div>
+
+            <!-- 学习弹窗 -->
+    <div class="modal" id="study-modal">
+        <div class="modal-content study-mode">
+            <div class="study-header">
+                <div class="study-progress-container">
+                    <div class="progress-text">
+                        <span id="current-progress">1/20</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="study-progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-percentage" id="progress-percentage">0%</div>
+                </div>
+                <button class="close-btn" onclick="closeStudyModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="word-display" id="word-display">
+                <div class="word-content">
+                    <h2 class="word-text" id="current-word">-</h2>
+                    <div class="word-phonetic" id="current-phonetic">-</div>
+                </div>
+                <div class="word-actions">
+                    <button class="action-btn pronounce-btn" onclick="pronounceWord()">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+                <!-- 例句区域（题目时显示） -->
+                <div id="question-example-area"></div>
+                <!-- 答题反馈区 -->
+                <div id="answer-feedback" style="display:none;margin-top:16px;"></div>
+            </div>
+
+            <div class="word-details" id="word-details">
+                <div class="detail-section">
+                    <h4><i class="fas fa-book"></i> 请选择正确释义</h4>
+                    <div class="options-area" id="options-area"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 学习完成弹窗 -->
+    <div class="modal" id="complete-modal">
+        <div class="modal-content complete-modal">
+            <div class="complete-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h2>太棒了！</h2>
+            <div class="complete-stats">
+                <div class="complete-stat">
+                    <span class="value" id="complete-count">0</span>
+                    <span class="label">完成单词</span>
+                </div>
+                <div class="complete-stat">
+                    <span class="value" id="complete-accuracy">0%</span>
+                    <span class="label">正确率</span>
+                </div>
+            </div>
+            <div class="complete-actions">
+                <button class="btn-primary" onclick="continueLearning()">
+                    <i class="fas fa-redo"></i> 继续学习
+                </button>
+                <button class="btn-secondary" onclick="finishSession()">
+                    <i class="fas fa-check"></i> 完成
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/vocabulary.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/memory.js"></script>
+    <script src="js/stats.js"></script>
+    <script src="js/gamification.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

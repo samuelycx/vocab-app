@@ -1,0 +1,7 @@
+# Cloudflare Pages _redirects 配置
+# 用于处理浏览器路由
+
+/api/* /api/v1/index.html 200
+/api/* /api/v1/vocabulary.json 200
+/api/* /api/v1/stats.json 200
+/api/* /api/v1/progress.json 200

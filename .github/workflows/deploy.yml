@@ -1,0 +1,19 @@
+# Cloudflare Pages 部署配置
+name: 'vocab-app'
+on:
+  push:
+    branches: [ main ]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 部署到 Cloudflare Pages
+        uses: actions/deploy-pages@v4
+        with:
+          github-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          api-hostname: pages.dev
+          project-name: ${{ secrets.CLOUDFLARE_PROJECT_NAME }}
+          directory: .
+          # 保持 JavaScript 文件
+          keep-history: false
